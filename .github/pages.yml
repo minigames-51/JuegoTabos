@@ -1,0 +1,31 @@
+name: Publicar juego
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir el ZIP
+        run: |
+          mkdir sitio
+          unzip -o ./*.zip -d sitio
+          raiz=$(dirname "$(find sitio -name index.html | head -n 1)")
+          echo "RAIZ=$raiz" >> "$GITHUB_ENV"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ env.RAIZ }}
+      - id: deploy
+        uses: actions/deploy-pages@v4
